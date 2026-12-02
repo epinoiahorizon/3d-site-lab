@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physical Material Study</title>
+<meta name="description" content="Scroll-driven 3D material study — ACES tone mapping, IBL environment, bloom, damped orbit.">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #06080c; }
+  #app { width: 100vw; height: 100vh; }
+  .hud {
+    position: fixed; z-index: 10; color: #cfe8e4;
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 12px; letter-spacing: .04em;
+    background: rgba(6,10,14,.55); border: 1px solid rgba(120,200,190,.18);
+    padding: 10px 14px; border-radius: 8px; backdrop-filter: blur(8px);
+  }
+  #stats { right: 20px; bottom: 20px; min-width: 170px; }
+  #stats div { display: flex; justify-content: space-between; gap: 18px; line-height: 1.7; }
+  #stats b { color: #6ee7d8; font-weight: 600; }
+  #title { left: 24px; bottom: 20px; }
+  #title h1 { font-size: 20px; font-weight: 650; color: #eafffb; letter-spacing: -.01em; margin-bottom: 2px; }
+  #title p { font-size: 12px; color: #7fa8a2; }
+  #load {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #6ee7d8; font-family: ui-monospace, monospace; font-size: 13px; z-index: 20;
+    transition: opacity .6s ease; letter-spacing: .08em;
+  }
+  #load.done { opacity: 0; pointer-events: none; }
+  #fail {
+    display: none; position: fixed; inset: 0; z-index: 30; padding: 40px;
+    background: #06080c; color: #ffb4b4; font-family: ui-monospace, monospace;
+    font-size: 13px; line-height: 1.7; white-space: pre-wrap;
+  }
+  @media (prefers-reduced-motion: reduce) { #load { transition: none; } }
+</style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="load">initializing renderer…</div>
+  <div id="fail"></div>
+  <div class="hud" id="title">
+    <h1>Physical Material Study</h1>
+    <p>ACES · IBL environment · bloom · damped orbit — drag to rotate</p>
+  </div>
+  <div class="hud" id="stats">
+    <div><span>FPS</span><b id="fps">—</b></div>
+    <div><span>DRAW CALLS</span><b id="calls">—</b></div>
+    <div><span>TRIANGLES</span><b id="tris">—</b></div>
+    <div><span>GEOMETRIES</span><b id="geos">—</b></div>
+  </div>
+
+  <script>
+    // Visible failure surface: never leave the visitor on a silent blank screen.
+    window.__fail = function (what, err) {
+      var el = document.getElementById('fail');
+      el.style.display = 'block';
+      el.textContent = 'This 3D scene could not start.\n\n' + what + '\n\n' +
+        (err ? (err.stack || err.message || String(err)) : '') +
+        '\n\nRequires WebGL2 in a current browser.';
+      var l = document.getElementById('load');
+      if (l) l.classList.add('done');
+    };
+    window.addEventListener('error', function (e) { window.__fail('Runtime error while loading the scene.', e.error || e.message); });
+    window.addEventListener('unhandledrejection', function (e) { window.__fail('Module failed to load.', e.reason); });
+    if (!(function () {
+      try { return !!document.createElement('canvas').getContext('webgl2'); } catch (_) { return false; }
+    })()) { window.__fail('WebGL2 is not available in this browser.', null); }
+  </script>
+  <script type="module" src="./scene.js"></script>
+</body>
+</html>
